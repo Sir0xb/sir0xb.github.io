@@ -187,8 +187,19 @@
 </footer>
 
 <script>
-/* ---- Boliball analytics: self-hosted GoatCounter (same setup as Nearlight).
-   Only fires on the real domains; local previews stay silent. ---- */
+/* ---- Boliball analytics: CloudCounter on Cloudflare (stats.boliball.com).
+   Migrated from self-hosted GoatCounter; event names and counting semantics
+   for events are unchanged. Only fires on the real domains; local previews
+   stay silent.
+   CloudCounter notes:
+   - Its count.js auto-derives the endpoint from its own script URL
+     (stats.boliball.com/count.js -> stats.boliball.com/api/count), so the old
+     data-goatcounter / data-goatcounter-settings attributes are gone (they
+     would be ignored anyway).
+   - The global is window.cloudcounter, and there is no no_session option:
+     events share the visitor session. Event totals still count every call.
+   - Pageview path defaults to location.pathname (+ query, tracking params
+     stripped server-side), matching the old settings override in practice. */
 window.boliTrack = function(){};
 if (["www.boliball.com", "boliball.com"].includes(window.location.hostname) &&
     !document.querySelector('meta[name="robots"][content*="noindex"]')) {
@@ -196,13 +207,11 @@ if (["www.boliball.com", "boliball.com"].includes(window.location.hostname) &&
   const c = document.createElement("script");
   c.async = true;
   c.src = a + "/count.js";
-  c.dataset.goatcounter = a + "/count";
-  c.dataset.goatcounterSettings = JSON.stringify({ path: location.pathname });
   document.head.appendChild(c);
   window.boliTrack = function (path, title) {
-    const send = () => window.goatcounter && window.goatcounter.count &&
-      window.goatcounter.count({ path: path, title: title, event: true, no_session: true });
-    if (window.goatcounter) send(); else setTimeout(send, 1200);
+    const send = () => window.cloudcounter && window.cloudcounter.count &&
+      window.cloudcounter.count({ path: path, title: title, event: true });
+    if (window.cloudcounter) send(); else setTimeout(send, 1200);
   };
 }
 </script>
