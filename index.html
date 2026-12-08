@@ -9,6 +9,8 @@
 <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="Boliball is a glass decision ball with a personality. Ask a yes/no question, make it choose between two options, or get your daily ball reading. Entertainment only.">
+<link rel="canonical" href="https://www.boliball.com/">
+<link rel="alternate" type="application/rss+xml" title="Boliball Blog" href="https://www.boliball.com/blog/feed.xml">
 <meta name="theme-color" content="#17102e">
 <meta property="og:title" content="Boliball — Ask the Glass Ball">
 <meta property="og:description" content="A glass decision ball with a personality. Shake it. Trust it (a little).">
@@ -34,6 +36,9 @@
   h1 .grad{background:linear-gradient(92deg, var(--violet), var(--cyan), var(--pink));
     -webkit-background-clip:text; background-clip:text; color:transparent}
   .tagline{color:var(--muted); margin:0 auto; max-width:520px; font-size:16px; line-height:1.55}
+  .site-nav{margin-top:16px; display:flex; gap:16px; justify-content:center; font-size:15px}
+  .site-nav a{color:var(--muted); text-decoration:none}
+  .site-nav a:hover{color:#fff}
 
   .controls{width:min(680px,92vw); margin:26px auto 0}
   .tabs{display:flex; gap:8px; justify-content:center; flex-wrap:wrap}
@@ -126,6 +131,10 @@
   <p class="logo">Boliball</p>
   <h1>Ask the <span class="grad">glass ball</span>.<br>It has opinions.</h1>
   <p class="tagline">Stuck on a decision? Shake the ball. It won't do the thing for you — but it will end the overthinking.</p>
+  <nav class="site-nav" aria-label="Main">
+    <a href="/" aria-current="page">Ask the ball</a>
+    <a href="/blog/">Blog</a>
+  </nav>
 </header>
 
 <div class="controls">
@@ -190,35 +199,7 @@
      For those, please talk to a real human professional. For everything else — shake away.</p>
 </footer>
 
-<script>
-/* ---- Boliball analytics: CloudCounter on Cloudflare (stats.boliball.com).
-   Migrated from self-hosted GoatCounter; event names and counting semantics
-   for events are unchanged. Only fires on the real domains; local previews
-   stay silent.
-   CloudCounter notes:
-   - Its count.js auto-derives the endpoint from its own script URL
-     (stats.boliball.com/count.js -> stats.boliball.com/api/count), so the old
-     data-goatcounter / data-goatcounter-settings attributes are gone (they
-     would be ignored anyway).
-   - The global is window.cloudcounter, and there is no no_session option:
-     events share the visitor session. Event totals still count every call.
-   - Pageview path defaults to location.pathname (+ query, tracking params
-     stripped server-side), matching the old settings override in practice. */
-window.boliTrack = function(){};
-if (["www.boliball.com", "boliball.com"].includes(window.location.hostname) &&
-    !document.querySelector('meta[name="robots"][content*="noindex"]')) {
-  const a = "https://stats.boliball.com";
-  const c = document.createElement("script");
-  c.async = true;
-  c.src = a + "/count.js";
-  document.head.appendChild(c);
-  window.boliTrack = function (path, title) {
-    const send = () => window.cloudcounter && window.cloudcounter.count &&
-      window.cloudcounter.count({ path: path, title: title, event: true });
-    if (window.cloudcounter) send(); else setTimeout(send, 1200);
-  };
-}
-</script>
+<script src="/assets/boli-analytics.js"></script>
 <script>
 (function(){
 "use strict";
@@ -408,18 +389,20 @@ shakeBtn.addEventListener("click", shake);
 ballWrap.addEventListener("click", shake);
 
 /* ---------------- mode + persona switching ---------------- */
+function setMode(nextMode, track){
+  if (!["yesno","either","daily"].includes(nextMode)) return;
+  mode = nextMode;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.mode === mode));
+  ["yesno","either","daily"].forEach(m => { $("panel-" + m).hidden = m !== mode; });
+  answerEl.classList.remove("show");
+  answerEl.textContent = mode === "daily" ? "Shake for today's reading." : "Tap the ball, or hit Shake.";
+  $("actions").hidden = true;
+  if (track) window.boliTrack("mode-switch", "Mode: " + mode);
+}
 document.querySelectorAll(".tab").forEach(tab => {
-  tab.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    tab.classList.add("active");
-    mode = tab.dataset.mode;
-    ["yesno","either","daily"].forEach(m => { $("panel-" + m).hidden = m !== mode; });
-    answerEl.classList.remove("show");
-    answerEl.textContent = mode === "daily" ? "Shake for today's reading." : "Tap the ball, or hit Shake.";
-    $("actions").hidden = true;
-    window.boliTrack("mode-switch", "Mode: " + mode);
-  });
+  tab.addEventListener("click", () => setMode(tab.dataset.mode, true));
 });
+if (window.boliInitialMode) setMode(window.boliInitialMode, false);
 function setPersona(p){
   persona = p;
   $("p-sassy").classList.toggle("active", p === "sassy");
