@@ -664,11 +664,22 @@ function computeAnswer(){
     const winner = Math.random() < 0.5 ? A : B;
     return { q: A + " or " + B + "?", a: "Go with: " + winner, sub: pick(REASONS[persona]) };
   }
-  /* daily: keep the original 14-item pool through 2026-12-08 so the
-     published Daily Sign does not change; use the expanded pool after that. */
+  /* daily: keep published signs unchanged through 2026-12-10 (the original
+     14-item pool through 2026-12-08, then the expanded pool). The date hash
+     repeated the same sign on 2026-12-08/09, so from 2026-12-11 walk the
+     whole pool with a step coprime to its length (37 vs 91/90): every sign
+     appears once before any repeats, and consecutive days never match. */
   const date = todayStr();
-  const dailyPool = date <= "2026-12-08" ? DAILY[persona].slice(0, 14) : DAILY[persona];
-  const a = seededPick(dailyPool, date + "|" + persona);
+  let a;
+  if (date <= "2026-12-10") {
+    const dailyPool = date <= "2026-12-08" ? DAILY[persona].slice(0, 14) : DAILY[persona];
+    a = seededPick(dailyPool, date + "|" + persona);
+  } else {
+    const pool = DAILY[persona];
+    const dayIndex = Math.round((Date.parse(date + "T00:00:00Z") - Date.parse("2026-12-11T00:00:00Z")) / 86400000);
+    const offset = persona === "sassy" ? 12 : 29;
+    a = pool[(offset + dayIndex * 37) % pool.length];
+  }
   return { q: "My reading for " + date, a: a, daily: true };
 }
 
