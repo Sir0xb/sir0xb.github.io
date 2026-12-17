@@ -8,9 +8,15 @@
   </url>
   <url>
     <loc>https://www.boliball.com/blog/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.boliball.com/blog/how-to-ask-better-yes-or-no-questions/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.boliball.com/blog/random-answer-generator/</loc>
